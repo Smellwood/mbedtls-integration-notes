@@ -39,6 +39,7 @@ Footnote 1: This run counts 251 conflicts. The independent run's per-PR table ha
 ### 5.1 mbedtls-4.1
 - Seeded pristine control: fully green (pkcs7 821/821, ssl 916/916, x509parse 899/899).
 - Seeded integration tree: 140/141 suites; sole failing suite x509parse, traced to PR #11046 (89 failing cases; verified independently by both operators).
+- Recommendation: drop #11046 (draft) from the 4.1 integration tree. It wraps SKID/AKID, SAN and NS cert type parsing in `MBEDTLS_X509_KEY_IDENTIFIERS`, `MBEDTLS_X509_SUBJECT_ALT_NAME` and `MBEDTLS_X509_NS_CERT_TYPE`, which are not yet defined anywhere in the tree (no config option, no `config.py` entry, no test `depends_on`), so those extensions are never parsed. Re-run 2026-12-05 (config.py full, CMake Debug, seeded, x509parse only): ac99836 (tree without #11046) 900/900; #11046 head alone 810/899; beab686 (with #11046) 811/900, the same 89 cases (59 SAN, 15 AKID/SKID, 1 NS cert type, 14 other). Chain #26 passes in all three.
 
 ### 5.2 mbedtls-3.6
 - 139/141 suites; failures traced to #10432 and #10169.
@@ -79,6 +80,7 @@ Footnote 1: This run counts 251 conflicts. The independent run's per-PR table ha
 
 ## 9a. Corrections log
 
+- #11046: recommended for removal from the 4.1 integration tree (draft; guard macros not yet defined, 89 x509parse cases). Reproduced independently on 2026-12-05.
 - #10979: attribution of a 4.1 merge failure withdrawn; it passes alone (900/900) and inside the seeded combined tree.
 - 4.1 "pre-existing redness": re-diagnosed as the missing seedfile (environment), not a base-branch defect.
 - #7694: downgraded to a reported warning (gcc 11.4, full config, -Werror=maybe-uninitialized at x509.c:548); not reproduced on gcc 14.2; false positive vs latent bug unresolved.
